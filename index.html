@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06121d"><title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 15%,#123c56,#06121d 48%,#02070c);color:#e8fbff;font-family:Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:18px;border-bottom:1px solid #24617a;letter-spacing:3px;color:#6beaff;font-size:22px;font-weight:bold;text-shadow:0 0 14px #168dff}
+header small{display:block;font-size:10px;letter-spacing:2px;color:#a1c7d5;margin-top:5px}
+main{max-width:720px;margin:auto;padding:16px}.status{text-align:center;color:#9ac8d8;font-size:11px;letter-spacing:2px;margin:12px}
+.arc{width:174px;height:174px;border-radius:50%;margin:14px auto 20px;display:grid;place-items:center;border:2px solid #55eaff;box-shadow:0 0 22px #168dff,inset 0 0 24px #168dff;background:repeating-radial-gradient(circle,#071522 0 9px,#10435a 10px 12px,#06121d 13px 19px);position:relative}
+.arc:before,.arc:after{content:"";position:absolute;inset:13px;border:2px dashed #60eaff;border-radius:50%;animation:spin 16s linear infinite}.arc:after{inset:29px;border-style:solid;border-color:#168dff;animation-direction:reverse;animation-duration:9s}
+@keyframes spin{to{transform:rotate(360deg)}}.core{font-size:38px;color:#bafaff;text-shadow:0 0 18px #52eaff}
+.card{background:#0a1b29eF;border:1px solid #20566d;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 8px 24px #0005}
+.label{font-size:10px;color:#68eaff;letter-spacing:1.5px;margin-bottom:9px}input{width:100%;background:#04101a;color:#fff;border:1px solid #28647c;border-radius:9px;padding:13px;font-size:15px;min-width:0}
+.row{display:flex;gap:8px}.row input{flex:1}button{background:linear-gradient(135deg,#0d6686,#123d72);color:white;border:1px solid #3bc9e5;border-radius:9px;padding:12px 14px;font-weight:bold}
+.mic{width:100%;margin-top:9px;padding:15px}.note{font-size:12px;line-height:1.5;color:#a3c0cd}
+#chat{display:flex;flex-direction:column;gap:8px;max-height:350px;overflow:auto}.msg{white-space:pre-wrap;line-height:1.45;font-size:14px;padding:11px;border-radius:10px}.user{align-self:flex-end;background:#123a50;border:1px solid #26708c;max-width:90%}.bot{align-self:flex-start;background:#06131e;border:1px solid #20566d;max-width:95%}
+.tools{display:flex;flex-wrap:wrap;gap:7px}.tools button{flex:1;min-width:95px}footer{text-align:center;color:#7194a3;font-size:11px;padding:18px}
+</style></head>
+<body>
+<header>J.A.R.V.I.S.<small>PERSONAL AI ASSISTANT · ANDROID EDITION</small></header>
+<main>
+<div class="status" id="status">SYSTEM ONLINE · READY</div>
+<div class="arc"><div class="core">✦</div></div>
+<section class="card">
+<div class="label">GEMINI API KEY · TEMPORARY SESSION</div>
+<input id="key" type="password" placeholder="Paste your private Gemini API key">
+<p class="note">Key page memory mein hi rahegi; refresh ke baad dobara paste karni hogi. Is key ko kisi ko share ya GitHub par upload mat karna. Public deployment ke liye secure backend zaroori hai.</p>
+</section>
+<section class="card">
+<div class="label">TALK TO JARVIS · HINDI + ENGLISH</div>
+<div class="row"><input id="prompt" placeholder="Ask JARVIS anything..."><button id="send">SEND</button></div>
+<button class="mic" id="mic">🎙 START VOICE</button>
+<p class="note">Microphone support browser/device par depend karta hai. Agar voice input na chale to type karke bhejo.</p>
+</section>
+<section class="card"><div class="label">QUICK COMMANDS</div><div class="tools">
+<button data-action="time">TIME</button><button data-action="date">DATE</button><button data-action="search">GOOGLE</button><button data-action="youtube">YOUTUBE</button><button data-action="clear">CLEAR CHAT</button>
+</div></section>
+<section class="card"><div class="label">CONVERSATION</div><div id="chat"><div class="msg bot">Namaste! Main JARVIS hoon. API key add karke Hindi ya English mein baat shuru karo.</div></div></section>
+<footer>JARVIS PERSONAL PROTOTYPE · ANDROID CHROME</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let history=[],recognition=null,busy=false;
+function status(s){$("status").textContent=s}
+function add(who,msg){let d=document.createElement("div");d.className="msg "+(who==="YOU"?"user":"bot");d.textContent=(who==="YOU"?"YOU\n":"JARVIS\n")+msg;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
+function speak(t){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?"hi-IN":"en-IN";speechSynthesis.speak(u)}
+function local(t){let x=t.toLowerCase();if(/time|samay|kitne baje/.test(x)){let a="Abhi "+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})+" hai.";add("JARVIS",a);speak(a);return true}
+if(/date|tarikh|aaj ki date/.test(x)){let a="Aaj "+new Date().toLocaleDateString("hi-IN",{dateStyle:"full"})+" hai.";add("JARVIS",a);speak(a);return true}
+if(/open youtube|youtube kholo/.test(x)){window.open("https://youtube.com","_blank");add("JARVIS","YouTube khol raha hoon.");return true}
+if(x.startsWith("search ")||x.startsWith("google ")){let q=t.replace(/^(search|google)\s+/i,"");window.open("https://google.com/search?q="+encodeURIComponent(q),"_blank");add("JARVIS","Google search khol diya.");return true}return false}
+async function ask(t){t=t.trim();if(!t||busy)return;add("YOU",t);if(local(t))return;let key=$("key").value.trim();if(!key){add("JARVIS","Pehle Gemini API key box mein apni key paste karo.");return}
+busy=true;$("send").disabled=true;status("THINKING · PLEASE WAIT");
+try{
+let contents=history.concat([{role:"user",parts:[{text:t}]}]);
+let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({system_instruction:{parts:[{text:"You are JARVIS, a friendly futuristic personal assistant. Reply in the same language as the user, Hindi or English. Be concise and honest. You cannot control the phone, send messages, make calls, or perform actions unless a connected feature explicitly does so. Never claim an action happened if it did not."}]},contents})});
+let data=await r.json();if(!r.ok)throw Error(data.error?.message||"API request failed");let answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"No text response received.";
+history=contents.concat([{role:"model",parts:[{text:answer}]}]).slice(-12);add("JARVIS",answer);speak(answer);status("SYSTEM ONLINE · READY")
+}catch(e){add("JARVIS","API error: "+e.message+"\nAPI key, internet ya model availability check karo.");status("ERROR · CHECK API")}
+finally{busy=false;$("send").disabled=false}}
+$("send").onclick=()=>{let t=$("prompt").value;$("prompt").value="";ask(t)};
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter")$("send").click()});
+$("mic").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add("JARVIS","Voice recognition is not supported in this browser. Text input use karo.");return}
+if(recognition){recognition.stop();return}recognition=new SR();recognition.lang="hi-IN";recognition.interimResults=false;recognition.onstart=()=>{$("mic").textContent="🔴 LISTENING · TAP TO STOP";status("LISTENING")};recognition.onresult=e=>ask(e.results[0][0].transcript);recognition.onerror=e=>add("JARVIS","Mic error: "+e.error+". Permission check karo ya type karo.");recognition.onend=()=>{$("mic").textContent="🎙 START VOICE";recognition=null;status("SYSTEM ONLINE · READY")};recognition.start()};
+document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{let a=b.dataset.action;if(a==="time")ask("What is the current time?");if(a==="date")ask("What is today's date?");if(a==="search"){let q=prompt("Google par kya search karna hai?");if(q)window.open("https://google.com/search?q="+encodeURIComponent(q),"_blank")}if(a==="youtube")window.open("https://youtube.com","_blank");if(a==="clear"){history=[];$("chat").innerHTML="";add("JARVIS","Chat cleared. Nayi conversation shuru karte hain.")}});
+</script></body></html>
